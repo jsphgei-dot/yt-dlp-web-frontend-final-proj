@@ -1,17 +1,180 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Yt-dlp Website</title>
-    <form action="history.html" method="GET">
-        <button type="submit">history</button>
-    </form>
-    <form action="settings.html" method="GET">
-        <button type="submit">settings</button>
-    </form>
-    <h1>Yt-dlp Website</h1>
-    <h2>Here you will download your favorite youtube videos and music!</h2>
-    <form action="downloads.html" method="GET">
-        <label for="downloadMessage">Download Here!</label>
-        <input type="text" id="url" name="url" placeholder="Enter url here">
-        <button type="submit">Download</button>
-    </form>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload — Web yt-dlp</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-icon" aria-hidden="true">▶</span>
+        <span>Web yt-dlp</span>
+      </a>
+      <nav class="menu-tabs" role="tablist" aria-label="Main menu bar">
+        <a class="menu-tab active" role="tab" aria-selected="true" href="index.html" aria-current="page">
+          <span aria-hidden="true">⬆</span>
+          <span>Upload</span>
+        </a>
+        <a class="menu-tab" role="tab" aria-selected="false" href="downloads.html">
+          <span aria-hidden="true">⬇</span>
+          <span>Downloads</span>
+          <span id="nav-queue-badge" class="nav-badge" hidden>0</span>
+        </a>
+        <a class="menu-tab" role="tab" aria-selected="false" href="history.html">
+          <span aria-hidden="true">🕒</span>
+          <span>History</span>
+        </a>
+        <a class="menu-tab" role="tab" aria-selected="false" href="settings.html">
+          <span aria-hidden="true">⚙</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+      <div class="topbar-actions">
+        <button id="open-history-folder-btn" type="button" class="btn btn-folder">
+          <span aria-hidden="true">📁</span>
+          <span>Open History Folder</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card hero-card">
+      <h1>Upload YouTube Link</h1>
+      <p>Paste a YouTube video or music URL to add it to your download queue, or switch to the Downloads tab to monitor progress.</p>
+
+      <form action="downloads.html" method="GET" class="input-row">
+        <input
+          type="url"
+          id="url"
+          name="url"
+          class="text-input"
+          placeholder="Paste a YouTube link (e.g. https://www.youtube.com/watch?v=...)"
+          aria-label="YouTube URL"
+          required
+        >
+        <select id="media_type" name="media_type" class="select-input" aria-label="Format">
+          <option value="video">Video (MP4)</option>
+          <option value="audio">Audio</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Download</button>
+      </form>
+    </section>
+
+    <section class="card" aria-label="Quick queue controls">
+      <div class="queue-toolbar" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+        <div class="queue-summary-wrap">
+          <span id="home-queue-summary" class="queue-summary">Queue is empty</span>
+          <span id="home-paused-indicator" class="pill pill-paused" hidden>Paused</span>
+        </div>
+        <div class="queue-actions">
+          <button id="pause-all-btn" type="button" class="btn btn-amber" disabled>
+            ⏸ Pause All
+          </button>
+          <button id="cancel-all-btn" type="button" class="btn btn-danger" disabled>
+            ✕ Cancel All
+          </button>
+          <a href="downloads.html" class="btn">Open Downloads Tab →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="quick-grid" aria-label="Quick navigation">
+      <a href="downloads.html" class="quick-link-card">
+        <h3>⬇ Downloads &amp; Queue</h3>
+        <p>Track active progress, pause or resume all downloads, or cancel queued items.</p>
+      </a>
+      <a href="history.html" class="quick-link-card">
+        <h3>🕒 Download History</h3>
+        <p>Search downloaded media by video title and click any item to play it in your default player.</p>
+      </a>
+      <a href="settings.html" class="quick-link-card">
+        <h3>⚙ Settings</h3>
+        <p>View or change the local folder where downloaded videos and audio files are stored.</p>
+      </a>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const { apiFetch, initTopbar, showToast, updateQueueBadge } = window.YtDlpApp
+    initTopbar()
+
+    const summaryEl = document.getElementById('home-queue-summary')
+    const pausedIndicator = document.getElementById('home-paused-indicator')
+    const pauseAllBtn = document.getElementById('pause-all-btn')
+    const cancelAllBtn = document.getElementById('cancel-all-btn')
+
+    let currentState = { paused: false, items: [] }
+
+    function renderHomeQueueControls(state) {
+      const items = state.items || []
+      const paused = Boolean(state.paused)
+      currentState = { paused, items }
+      updateQueueBadge(items.length)
+
+      if (items.length === 0) {
+        summaryEl.textContent = 'Queue is empty'
+      } else {
+        const label = items.length === 1 ? '1 item' : `${items.length} items`
+        summaryEl.textContent = paused ? `${label} in queue (paused)` : `${label} in queue`
+      }
+
+      pausedIndicator.hidden = !paused
+      if (paused) {
+        pauseAllBtn.textContent = '▶ Resume All'
+        pauseAllBtn.classList.remove('btn-amber')
+        pauseAllBtn.classList.add('btn-green')
+      } else {
+        pauseAllBtn.textContent = '⏸ Pause All'
+        pauseAllBtn.classList.remove('btn-green')
+        pauseAllBtn.classList.add('btn-amber')
+      }
+
+      pauseAllBtn.disabled = items.length === 0
+      cancelAllBtn.disabled = items.length === 0
+    }
+
+    async function refreshQueue() {
+      try {
+        const state = await apiFetch('/api/queue')
+        renderHomeQueueControls(state)
+      } catch (_err) {}
+    }
+
+    pauseAllBtn.addEventListener('click', async () => {
+      const resuming = currentState.paused
+      pauseAllBtn.disabled = true
+      try {
+        const state = await apiFetch(resuming ? '/api/queue/resume' : '/api/queue/pause', {
+          method: 'POST',
+        })
+        renderHomeQueueControls(state)
+        showToast(resuming ? 'Resumed download queue' : 'Paused all queued downloads', 'info')
+      } catch (error) {
+        showToast(error.message, 'error')
+        refreshQueue()
+      }
+    })
+
+    cancelAllBtn.addEventListener('click', async () => {
+      cancelAllBtn.disabled = true
+      pauseAllBtn.disabled = true
+      try {
+        const state = await apiFetch('/api/queue/cancel', { method: 'POST' })
+        renderHomeQueueControls(state)
+        showToast('Cancelled all queued downloads', 'info')
+      } catch (error) {
+        showToast(error.message, 'error')
+        refreshQueue()
+      }
+    })
+
+    refreshQueue()
+    window.setInterval(refreshQueue, 2000)
+  </script>
+</body>
+</html>

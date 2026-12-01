@@ -1,66 +1,380 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
-    <title>Yt-dlp Downloads</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Downloads Queue — Web yt-dlp</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-    <h1>Yt-dlp Downloads</h1>
-    <h2>Just imagine the video downloading right now.</h2>
-    <p>Video = <strong id="output">Loading...</strong></p>
-    <p>Thumbnail = <img id="thumbnail" alt="Video thumbnail" width="320" hidden></p>
-    <p>Title = <strong id="title">Loading...</strong></p>
-    <p>Uploader = <strong id="uploader">Loading...</strong></p>
-    <p>Duration = <strong id="duration">Loading...</strong></p>
-    <script>
-        const urlParams = new URLSearchParams(window.location.search)
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-icon" aria-hidden="true">▶</span>
+        <span>Web yt-dlp</span>
+      </a>
+      <nav class="menu-tabs" role="tablist" aria-label="Main menu bar">
+        <a class="menu-tab" role="tab" aria-selected="false" href="index.html">
+          <span aria-hidden="true">⬆</span>
+          <span>Upload</span>
+        </a>
+        <a class="menu-tab active" role="tab" aria-selected="true" href="downloads.html" aria-current="page">
+          <span aria-hidden="true">⬇</span>
+          <span>Downloads</span>
+          <span id="nav-queue-badge" class="nav-badge" hidden>0</span>
+        </a>
+        <a class="menu-tab" role="tab" aria-selected="false" href="history.html">
+          <span aria-hidden="true">🕒</span>
+          <span>History</span>
+        </a>
+        <a class="menu-tab" role="tab" aria-selected="false" href="settings.html">
+          <span aria-hidden="true">⚙</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+      <div class="topbar-actions">
+        <button id="open-history-folder-btn" type="button" class="btn btn-folder">
+          <span aria-hidden="true">📁</span>
+          <span>Open History Folder</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-        const textReceived = urlParams.get('url')
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Downloads &amp; Queue</h1>
+        <p class="page-subtitle">Add YouTube links to the queue, pause or resume all downloads, or cancel everything.</p>
+      </div>
+    </div>
 
-        const fields = ['title', 'uploader', 'duration']
+    <section class="card" aria-label="Add URL to download queue">
+      <form id="enqueue-form" class="input-row">
+        <input
+          id="queue-url-input"
+          type="url"
+          class="text-input"
+          placeholder="Paste a YouTube video or music URL..."
+          aria-label="YouTube URL"
+          required
+        >
+        <select id="queue-media-type" class="select-input" aria-label="Download format">
+          <option value="video">Video (MP4)</option>
+          <option value="audio">Audio</option>
+        </select>
+        <button id="enqueue-submit-btn" type="submit" class="btn btn-primary">+ Add to Queue</button>
+      </form>
+    </section>
 
-        function formatDuration(seconds) {
-          const minutes = Math.floor(seconds / 60)
-          const remainder = String(seconds % 60).padStart(2, '0')
-          return `${minutes}:${remainder}`
-        }
+    <section class="card" aria-label="Active download queue">
+      <div class="queue-toolbar">
+        <div class="queue-summary-wrap">
+          <span id="queue-summary" class="queue-summary">Loading queue...</span>
+          <span id="paused-indicator" class="pill pill-paused" hidden>Paused</span>
+        </div>
+        <div class="queue-actions">
+          <button id="pause-all-btn" type="button" class="btn btn-amber" disabled>
+            ⏸ Pause All
+          </button>
+          <button id="cancel-all-btn" type="button" class="btn btn-danger" disabled>
+            ✕ Cancel All
+          </button>
+        </div>
+      </div>
 
-        function setAll(message) {
-          for (const field of fields) {
-            document.getElementById(field).textContent = message
+      <div id="queue-list" class="queue-list"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const {
+      apiFetch,
+      escapeHtml,
+      formatBytes,
+      formatDuration,
+      formatSpeed,
+      initTopbar,
+      showToast,
+      updateQueueBadge,
+    } = window.YtDlpApp
+
+    initTopbar()
+
+    const enqueueForm = document.getElementById('enqueue-form')
+    const urlInput = document.getElementById('queue-url-input')
+    const mediaTypeSelect = document.getElementById('queue-media-type')
+    const enqueueSubmitBtn = document.getElementById('enqueue-submit-btn')
+    const queueSummary = document.getElementById('queue-summary')
+    const pausedIndicator = document.getElementById('paused-indicator')
+    const pauseAllBtn = document.getElementById('pause-all-btn')
+    const cancelAllBtn = document.getElementById('cancel-all-btn')
+    const queueList = document.getElementById('queue-list')
+
+    let currentState = { paused: false, items: [] }
+    let mutationVersion = 0
+    let isPolling = false
+    let previousIds = new Set()
+
+    function renderQueue(state, { detectCompletions = false } = {}) {
+      const items = state.items || []
+      const paused = Boolean(state.paused)
+
+      if (detectCompletions && previousIds.size > 0) {
+        const currentIds = new Set(items.map((item) => item.id))
+        let finishedCount = 0
+        for (const oldId of previousIds) {
+          if (!currentIds.has(oldId)) {
+            finishedCount += 1
           }
         }
-
-        async function loadInfo(url) {
-          document.getElementById('output').textContent = url
-
-          try {
-            const response = await fetch(`/api/info?url=${encodeURIComponent(url)}`)
-            const info = await response.json().catch(() => null)
-
-            if (!info) {
-              throw new Error(`API not found (status ${response.status}), open the site from the backend at http://localhost:8000`)
-            }
-            if (!response.ok) {
-              throw new Error(info.detail)
-            }
-            document.getElementById('title').textContent = info.title
-            document.getElementById('uploader').textContent = info.uploader
-            document.getElementById('duration').textContent = formatDuration(info.duration)
-            if (info.thumbnail) {
-              const thumbnail = document.getElementById('thumbnail')
-              thumbnail.src = info.thumbnail
-              thumbnail.hidden = false
-            }
-          } catch (error) {
-            setAll('Error: ' + error.message)
-          }
+        if (finishedCount > 0) {
+          showToast(
+            finishedCount === 1
+              ? 'Download completed! View it in History.'
+              : `${finishedCount} downloads completed! View them in History.`,
+            'success'
+          )
         }
+      }
 
-        if (textReceived) {
-          loadInfo(textReceived)
+      previousIds = new Set(items.map((item) => item.id))
+      currentState = { paused, items }
+      updateQueueBadge(items.length)
+
+      if (items.length === 0) {
+        queueSummary.textContent = 'Queue is empty'
+      } else {
+        const activeCount = items.filter((item) => item.status === 'downloading').length
+        const waitingCount = items.filter((item) => item.status === 'queued').length
+        const pausedCount = items.filter((item) => item.status === 'paused').length
+        const label = items.length === 1 ? '1 item' : `${items.length} items`
+        if (paused) {
+          queueSummary.textContent = `${label} in queue (${pausedCount} paused)`
+        } else if (activeCount > 0) {
+          queueSummary.textContent = `${label} in queue (${activeCount} downloading, ${waitingCount} waiting)`
         } else {
-          document.getElementById('output').textContent = 'Empty'
-          setAll('Empty')
+          queueSummary.textContent = `${label} in queue`
         }
-    </script>
+      }
+
+      pausedIndicator.hidden = !paused
+
+      if (paused) {
+        pauseAllBtn.textContent = '▶ Resume All'
+        pauseAllBtn.classList.remove('btn-amber')
+        pauseAllBtn.classList.add('btn-green')
+        pauseAllBtn.disabled = items.length === 0
+      } else {
+        pauseAllBtn.textContent = '⏸ Pause All'
+        pauseAllBtn.classList.remove('btn-green')
+        pauseAllBtn.classList.add('btn-amber')
+        pauseAllBtn.disabled = items.length === 0
+      }
+
+      cancelAllBtn.disabled = items.length === 0
+
+      if (items.length === 0) {
+        queueList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon" aria-hidden="true">⬇</div>
+            <h3>No queued downloads</h3>
+            <p>Paste a YouTube link above to start downloading, or check your finished files in History.</p>
+            <a href="history.html" class="btn">View History</a>
+          </div>
+        `
+        return
+      }
+
+      queueList.innerHTML = items
+        .map((item) => {
+          const isAudio = item.media_type === 'audio'
+          const progress = Math.max(0, Math.min(100, Number(item.progress || 0)))
+          const status = item.status || 'queued'
+          const statusLabel =
+            status === 'downloading'
+              ? 'Downloading'
+              : status === 'paused'
+                ? 'Paused'
+                : status === 'failed'
+                  ? 'Failed'
+                  : 'Queued'
+
+          const thumbHtml = item.thumbnail
+            ? `<img src="${escapeHtml(item.thumbnail)}" alt="">`
+            : `<span class="thumb-placeholder" aria-hidden="true">${isAudio ? '🎵' : '🎬'}</span>`
+
+          const metaParts = [
+            item.uploader ? escapeHtml(item.uploader) : null,
+            item.duration ? `⏱ ${escapeHtml(formatDuration(item.duration))}` : null,
+          ].filter(Boolean)
+
+          const progressDetails = []
+          progressDetails.push(`${progress.toFixed(1)}%`)
+          if (item.downloaded_bytes && item.total_bytes) {
+            progressDetails.push(`${formatBytes(item.downloaded_bytes)} / ${formatBytes(item.total_bytes)}`)
+          }
+          if (status === 'downloading' && item.speed) {
+            progressDetails.push(formatSpeed(item.speed))
+          }
+          if (status === 'downloading' && item.eta !== null && item.eta !== undefined) {
+            progressDetails.push(`ETA ${formatDuration(item.eta)}`)
+          }
+
+          return `
+            <article class="queue-item" data-id="${escapeHtml(item.id)}" data-status="${escapeHtml(status)}">
+              <div class="queue-thumb">${thumbHtml}</div>
+              <div class="queue-body">
+                <div class="queue-title-row">
+                  <h3 class="queue-title" title="${escapeHtml(item.title || item.url)}">
+                    ${escapeHtml(item.title || item.url)}
+                  </h3>
+                  <span class="pill pill-${escapeHtml(status)}">${statusLabel}</span>
+                </div>
+                <div class="meta-chips">
+                  <span class="pill ${isAudio ? 'pill-audio' : 'pill-video'}">${isAudio ? 'Audio' : 'Video'}</span>
+                  ${metaParts.map((part) => `<span>• ${part}</span>`).join('')}
+                </div>
+                <div class="progress-track" role="progressbar" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-fill ${status === 'paused' ? 'paused' : status === 'failed' ? 'failed' : ''}" style="width: ${progress}%"></div>
+                </div>
+                <div class="queue-progress-meta">
+                  <span>${escapeHtml(progressDetails.join(' • '))}</span>
+                  <span>${escapeHtml(item.url)}</span>
+                </div>
+                ${item.error ? `<div class="error-text">Error: ${escapeHtml(item.error)}</div>` : ''}
+              </div>
+              <button
+                type="button"
+                class="btn btn-icon-only btn-danger queue-cancel-item-btn"
+                data-id="${escapeHtml(item.id)}"
+                title="Cancel this item"
+                aria-label="Cancel ${escapeHtml(item.title || 'item')}"
+              >×</button>
+            </article>
+          `
+        })
+        .join('')
+    }
+
+    async function pollQueue({ detectCompletions = true } = {}) {
+      if (isPolling) return
+      isPolling = true
+      const expectedVersion = mutationVersion
+      try {
+        const state = await apiFetch('/api/queue')
+        if (expectedVersion === mutationVersion) {
+          renderQueue(state, { detectCompletions })
+        }
+      } catch (error) {
+        if (expectedVersion === mutationVersion && currentState.items.length === 0) {
+          queueSummary.textContent = 'Unable to connect to backend (open http://localhost:8000)'
+        }
+      } finally {
+        isPolling = false
+      }
+    }
+
+    async function enqueueUrl(url, mediaType = 'video') {
+      mutationVersion += 1
+      enqueueSubmitBtn.disabled = true
+      try {
+        const result = await apiFetch('/api/queue', {
+          method: 'POST',
+          body: JSON.stringify({ url, media_type: mediaType }),
+        })
+        renderQueue(result.queue, { detectCompletions: false })
+        showToast('Added to download queue', 'info')
+      } catch (error) {
+        showToast(error.message, 'error')
+      } finally {
+        enqueueSubmitBtn.disabled = false
+      }
+    }
+
+    enqueueForm.addEventListener('submit', async (event) => {
+      event.preventDefault()
+      const url = urlInput.value.trim()
+      if (!url) return
+      const mediaType = mediaTypeSelect.value
+      urlInput.value = ''
+      await enqueueUrl(url, mediaType)
+    })
+
+    pauseAllBtn.addEventListener('click', async () => {
+      mutationVersion += 1
+      const resuming = currentState.paused
+      pauseAllBtn.disabled = true
+      try {
+        const state = await apiFetch(resuming ? '/api/queue/resume' : '/api/queue/pause', {
+          method: 'POST',
+        })
+        renderQueue(state, { detectCompletions: false })
+        showToast(resuming ? 'Resumed download queue' : 'Paused all queued downloads', 'info')
+      } catch (error) {
+        showToast(error.message, 'error')
+        pauseAllBtn.disabled = false
+      }
+    })
+
+    cancelAllBtn.addEventListener('click', async () => {
+      mutationVersion += 1
+      cancelAllBtn.disabled = true
+      pauseAllBtn.disabled = true
+      try {
+        const state = await apiFetch('/api/queue/cancel', {
+          method: 'POST',
+        })
+        previousIds = new Set()
+        renderQueue(state, { detectCompletions: false })
+        showToast('Cancelled all queued downloads', 'info')
+      } catch (error) {
+        showToast(error.message, 'error')
+        pollQueue({ detectCompletions: false })
+      }
+    })
+
+    queueList.addEventListener('click', async (event) => {
+      const btn = event.target.closest('.queue-cancel-item-btn')
+      if (!btn) return
+      const itemId = btn.dataset.id
+      if (!itemId) return
+
+      mutationVersion += 1
+      btn.disabled = true
+      try {
+        const state = await apiFetch(`/api/queue/${encodeURIComponent(itemId)}`, {
+          method: 'DELETE',
+        })
+        previousIds.delete(itemId)
+        renderQueue(state, { detectCompletions: false })
+        showToast('Removed item from queue', 'info')
+      } catch (error) {
+        showToast(error.message, 'error')
+        pollQueue({ detectCompletions: false })
+      }
+    })
+
+    async function bootstrap() {
+      const params = new URLSearchParams(window.location.search)
+      const incomingUrl = params.get('url')
+      const incomingMediaType = params.get('media_type') === 'audio' ? 'audio' : 'video'
+
+      if (incomingUrl) {
+        window.history.replaceState({}, document.title, window.location.pathname)
+        mediaTypeSelect.value = incomingMediaType
+        await enqueueUrl(incomingUrl, incomingMediaType)
+      } else {
+        await pollQueue({ detectCompletions: false })
+      }
+
+      window.setInterval(() => {
+        pollQueue({ detectCompletions: true })
+      }, 1000)
+    }
+
+    bootstrap()
+  </script>
 </body>
+</html>
