@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Downloadium</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Web Downloadium</h1>
+
+    <form id="download" class="card">
+      <label>Link
+        <input name="url" type="url" required autofocus placeholder="https://www.youtube.com/watch?v=">
+      </label>
+
+      <fieldset class="choice">
+        <legend>Type</legend>
+        <label><input type="radio" name="type" value="audio" checked> Audio</label>
+        <label><input type="radio" name="type" value="video"> Video</label>
+      </fieldset>
+
+      <div id="audio-only">
+        <label>Audio format
+          <select name="format"><option>mp3</option><option>m4a</option></select>
+        </label>
+        <label class="inline"><input type="checkbox" name="brackets" checked> Remove text in brackets</label>
+        <label>Also remove
+          <input name="remove" placeholder="Official Video, Lyrics" aria-describedby="remove-help">
+        </label>
+        <small id="remove-help">Separate several with commas.</small>
+        <label>Title layout
+          <select name="layout">
+            <option value="">Full title</option>
+            <option value="artist,title" selected>Artist, Title</option>
+            <option value="title,artist">Title, Artist</option>
+            <option value="artist,album,title">Artist, Album, Title</option>
+            <option value="number,title">Track number, Title</option>
+          </select>
+        </label>
+        <label>Title separator
+          <input name="separator" value=" - ">
+        </label>
+        <label>Album (optional)
+          <input name="album">
+        </label>
+        <label>Folder layout
+          <select name="folder">
+            <option value="album">Artist / Album / 01 Title</option>
+            <option value="artist">Artist / Title</option>
+            <option value="title">Title</option>
+          </select>
+        </label>
+      </div>
+
+      <p id="error" role="alert"></p>
+      <button>Download</button>
+    </form>
+
+    <section aria-labelledby="queue-title">
+      <h2 id="queue-title">Queue</h2>
+      <ul id="queue" aria-live="polite"></ul>
+    </section>
+
+    <section aria-labelledby="history-title">
+      <h2 id="history-title">History</h2>
+      <ul id="history"></ul>
+    </section>
+  </main>
+</body>
+</html>

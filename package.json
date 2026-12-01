@@ -1,0 +1,8 @@
+{
+  "name": "webytdlp",
+  "private": true,
+  "scripts": {
+    "pot": "p=$HOME/bgutil-ytdlp-pot-provider; [ -f $p/server/build/generate_once.js ] || { [ -d $p ] || git clone --depth 1 --branch 2.0.2 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git $p; cd $p/server && npm ci && npx tsc; }",
+    "start": "npm run pot && uv run --with 'yt-dlp[default]' --with bgutil-ytdlp-pot-provider==2.0.2 python server.py"
+  }
+}

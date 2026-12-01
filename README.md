@@ -27,25 +27,18 @@ Application Description: Feature rich self hostable web ui for downloading youtu
 
 ## Web yt-dlp
 
-A self hosted web UI for yt-dlp. Paste a Source Link, check how each Item will be tagged and named, then watch the Queue and History. See `CONTEXT.md` for the terms and `docs/adr` for the design decisions.
+A self hosted web UI for yt-dlp. Paste a link, pick audio or video and how the tags and folders should look, then watch the Queue and History. The whole app is four files: `server.py`, `index.html`, `app.js` and `style.css`.
 
-### Run with Docker
+### Run
 
 ```sh
-mkdir -p downloads data && docker compose up -d --build
+npm start
 ```
 
-This starts the app on `127.0.0.1:8000` and a [bgutil PO token provider](https://github.com/Brainicism/bgutil-ytdlp-pot-provider) beside it. yt-dlp asks the provider for a YouTube PO token whenever the client it uses needs one. Files land in `./downloads` owned by your user (UID and GID default to 1000), and History lives in `./data`. The volumes carry the `:Z` label that SELinux hosts such as Fedora need.
+This serves the app on `127.0.0.1:8000`. It needs Node 22 or newer, uv, git and ffmpeg. The first run also clones and builds the [bgutil PO token script](https://github.com/Brainicism/bgutil-ytdlp-pot-provider) into `~/bgutil-ytdlp-pot-provider`, which yt-dlp then runs with Node whenever YouTube needs a PO token.
 
-To run the app container alone, start the provider with `docker run -d --init -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider:2.0.2` and set `POT_PROVIDER_URL` if it is not on `http://127.0.0.1:4416`.
+Audio lands in `downloads/Music` and video in `downloads/Videos`. Set `DOWNLOAD_ROOT` to save somewhere else, for example `DOWNLOAD_ROOT=$HOME npm start` for `~/Music` and `~/Videos`. History is kept in `history.sqlite3`.
+
+To send a link from somewhere else, open `http://127.0.0.1:8000/?url=<link>` and the link box is filled in for you.
 
 There is no login, so keep it on a private network such as Tailscale.
-
-### Develop
-
-```sh
-cd backend && uv run pytest && POT_PROVIDER_URL=http://127.0.0.1:4416 DOWNLOAD_ROOT=../downloads DATA_DIR=../data uv run webytdlp
-cd frontend && npm install && npm test && npm run dev
-```
-
-The Vite dev server proxies `/api` to the backend on port 8000. `npm run build` writes `frontend/dist`, which the backend serves when it exists.

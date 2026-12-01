@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f9;
+  --surface: #ffffff;
+  --text: #1b1b1f;
+  --muted: #5d5e66;
+  --line: #d6d6dc;
+  --accent: #3b5bdb;
+  --on-accent: #ffffff;
+  --danger: #c92a2a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131316;
+    --surface: #1d1d22;
+    --text: #e6e6ea;
+    --muted: #a4a5ad;
+    --line: #34343c;
+    --accent: #91a7ff;
+    --on-accent: #10162f;
+    --danger: #ff8787;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.card, li {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+form { display: grid; gap: 12px; padding: 16px; }
+#audio-only { display: grid; gap: 12px; }
+[hidden] { display: none !important; }
+
+label { display: grid; gap: 4px; font-weight: 500; }
+label.inline, .choice label { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+fieldset.choice { display: flex; gap: 16px; border: 0; padding: 0; margin: 0; }
+legend { font-weight: 500; margin-bottom: 4px; }
+small { color: var(--muted); margin-top: -8px; }
+
+input:not([type=radio], [type=checkbox]), select {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  min-height: 44px;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  min-height: 44px;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+}
+
+li button { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#error { color: var(--danger); margin: 0; }
+#error:empty { display: none; }
+
+ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 16px; }
+li > span:first-child { font-weight: 500; }
+li > span:not(:first-child) { grid-column: 1; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+li > button { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+li > progress { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
