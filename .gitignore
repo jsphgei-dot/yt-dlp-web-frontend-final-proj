@@ -1,6 +1,9 @@
 node_modules/
+dist/
 .venv/
 __pycache__/
-backend/downloads/
-backend/data/
 .pytest_cache/
+downloads/
+data/
+.env*
+.idea/

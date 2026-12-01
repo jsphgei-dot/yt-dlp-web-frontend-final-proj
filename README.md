@@ -1,4 +1,3 @@
-
 # Submission
 
 ### Final Project Proposal
@@ -26,37 +25,27 @@ Application Description: Feature rich self hostable web ui for downloading youtu
 2. File format chooser and metadata manipulator
 3. Download progress page
 
-### Requirements
+## Web yt-dlp
 
-1. Python version 3.10+
-2. Node.js
+A self hosted web UI for yt-dlp. Paste a Source Link, check how each Item will be tagged and named, then watch the Queue and History. See `CONTEXT.md` for the terms and `docs/adr` for the design decisions.
 
-### Setup
+### Run with Docker
 
-From the project root, create the Python env and install backend requirements:
-
-```powershell
-cd backend
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
+```sh
+mkdir -p downloads data && docker compose up -d --build
 ```
 
-On macOS or Linux, use `python3 -m venv .venv` and `.venv/bin/pip install -r requirements.txt` instead.
+This starts the app on `127.0.0.1:8000` and a [bgutil PO token provider](https://github.com/Brainicism/bgutil-ytdlp-pot-provider) beside it. yt-dlp asks the provider for a YouTube PO token whenever the client it uses needs one. Files land in `./downloads` owned by your user (UID and GID default to 1000), and History lives in `./data`. The volumes carry the `:Z` label that SELinux hosts such as Fedora need.
 
-### Start the server
+To run the app container alone, start the provider with `docker run -d --init -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider:2.0.2` and set `POT_PROVIDER_URL` if it is not on `http://127.0.0.1:4416`.
 
-From the `frontend` folder:
+There is no login, so keep it on a private network such as Tailscale.
 
-```powershell
-npm start
+### Develop
+
+```sh
+cd backend && uv run pytest && POT_PROVIDER_URL=http://127.0.0.1:4416 DOWNLOAD_ROOT=../downloads DATA_DIR=../data uv run webytdlp
+cd frontend && npm install && npm test && npm run dev
 ```
 
-or from the `backend` folder:
-
-```powershell
-.venv\Scripts\uvicorn server:app --reload
-```
-
-On macOS or Linux, use `npm run start:unix` or `.venv/bin/uvicorn server:app --reload` instead.
-
-Then navigate to http://localhost:8000 in your browser.
+The Vite dev server proxies `/api` to the backend on port 8000. `npm run build` writes `frontend/dist`, which the backend serves when it exists.
