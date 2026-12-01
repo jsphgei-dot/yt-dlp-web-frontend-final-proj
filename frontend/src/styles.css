@@ -1,0 +1,175 @@
+/* Material 3 baseline tokens from m3.material.io/styles/color/static/baseline */
+:root {
+  --md-primary: #6750a4;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #eaddff;
+  --md-on-primary-container: #21005d;
+  --md-secondary-container: #e8def8;
+  --md-on-secondary-container: #1d192b;
+  --md-error: #b3261e;
+  --md-error-container: #f9dedc;
+  --md-on-error-container: #410e0b;
+  --md-surface: #fef7ff;
+  --md-surface-container: #f3edf7;
+  --md-surface-container-high: #ece6f0;
+  --md-on-surface: #1d1b20;
+  --md-on-surface-variant: #49454f;
+  --md-outline: #79747e;
+  --md-outline-variant: #cac4d0;
+  --md-scrim: rgb(0 0 0 / 0.32);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --md-primary: #d0bcff;
+    --md-on-primary: #381e72;
+    --md-primary-container: #4f378b;
+    --md-on-primary-container: #eaddff;
+    --md-secondary-container: #4a4458;
+    --md-on-secondary-container: #e8def8;
+    --md-error: #f2b8b5;
+    --md-error-container: #8c1d18;
+    --md-on-error-container: #f9dedc;
+    --md-surface: #141218;
+    --md-surface-container: #211f26;
+    --md-surface-container-high: #2b2930;
+    --md-on-surface: #e6e0e9;
+    --md-on-surface-variant: #cac4d0;
+    --md-outline: #938f99;
+    --md-outline-variant: #49454f;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font: 400 16px/24px Roboto, system-ui, sans-serif;
+  letter-spacing: 0.5px;
+}
+
+a { color: var(--md-primary); }
+:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 2px; }
+.mono { font-family: 'Roboto Mono', ui-monospace, monospace; }
+
+.display-small { margin: 0; font-size: 36px; line-height: 44px; font-weight: 400; letter-spacing: 0; }
+.headline-medium { margin: 0; font-size: 28px; line-height: 36px; font-weight: 400; letter-spacing: 0; }
+.headline-small { margin: 0; font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: 0; }
+.title-large { margin: 0; font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: 0; }
+.body-medium { margin: 0; font-size: 14px; line-height: 20px; letter-spacing: 0.25px; color: var(--md-on-surface-variant); }
+.body-small { margin: 0; font-size: 12px; line-height: 16px; letter-spacing: 0.4px; color: var(--md-on-surface-variant); }
+
+.layout { display: flex; min-height: 100vh; }
+.page { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; max-width: 1200px; padding: 32px 24px; }
+.page.narrow { max-width: 960px; }
+.page.centered { max-width: 768px; margin: 0 auto; padding-top: 96px; }
+.stack { display: flex; flex-direction: column; gap: 4px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.split { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.columns { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.columns > :first-child { flex: 1 1 340px; min-width: 0; }
+.columns > :last-child { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+
+/* Navigation rail m3.material.io/components/navigation-rail */
+.rail { position: sticky; top: 0; height: 100vh; width: 80px; flex: 0 0 80px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 44px 0 24px; }
+.rail a, .rail button { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 80px; min-height: 56px; padding: 0; border: 0; background: none; color: var(--md-on-surface-variant); font: 500 12px/16px Roboto, system-ui, sans-serif; letter-spacing: 0.5px; text-decoration: none; cursor: pointer; }
+.rail .indicator { display: flex; align-items: center; justify-content: center; width: 56px; height: 32px; border-radius: 16px; }
+.rail [aria-current='page'] { color: var(--md-on-surface); }
+.rail [aria-current='page'] .indicator { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+
+/* Navigation bar on compact windows m3.material.io/components/navigation-bar */
+@media (max-width: 599px) {
+  .layout { flex-direction: column-reverse; }
+  .rail { position: sticky; bottom: 0; top: auto; height: 80px; width: 100%; flex: 0 0 80px; flex-direction: row; justify-content: space-around; padding: 12px 0 16px; background: var(--md-surface-container); }
+  .rail a, .rail button { width: auto; flex: 1; }
+  .page { padding: 24px 16px; }
+  .page.centered { padding-top: 32px; }
+}
+
+/* Buttons m3.material.io/components/buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 24px; border: 0; border-radius: 20px; font: 500 14px/20px Roboto, system-ui, sans-serif; letter-spacing: 0.1px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn:disabled { opacity: 0.38; cursor: default; }
+.btn.filled { background: var(--md-primary); color: var(--md-on-primary); }
+.btn.tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.btn.text { padding: 0 12px; background: transparent; color: var(--md-primary); }
+.btn.text.danger { color: var(--md-error); }
+.btn.tall { height: 56px; border-radius: 28px; }
+.btn:not(:disabled):hover { filter: brightness(0.94); }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex: 0 0 48px; border: 0; border-radius: 24px; background: transparent; color: var(--md-on-surface-variant); cursor: pointer; }
+.icon-btn:hover { background: var(--md-surface-container-high); }
+
+/* Segmented button m3.material.io/components/segmented-buttons */
+.segmented { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 40px; border: 1px solid var(--md-outline); border-radius: 20px; overflow: hidden; }
+.segmented button { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: transparent; color: var(--md-on-surface); font: 500 14px/20px Roboto, system-ui, sans-serif; letter-spacing: 0.1px; cursor: pointer; }
+.segmented button + button { border-left: 1px solid var(--md-outline); }
+.segmented button[aria-pressed='true'] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+
+/* Filter chips m3.material.io/components/chips */
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border: 1px solid var(--md-outline); border-radius: 8px; background: transparent; color: var(--md-on-surface-variant); font: 500 14px/20px Roboto, system-ui, sans-serif; letter-spacing: 0.1px; cursor: pointer; }
+.chip[aria-pressed='true'] { padding-left: 8px; border-color: transparent; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+
+/* Outlined text field m3.material.io/components/text-fields */
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field .box { position: relative; }
+.field label { position: absolute; top: -8px; left: 12px; padding: 0 4px; background: var(--field-bg, var(--md-surface)); font-size: 12px; line-height: 16px; color: var(--md-on-surface-variant); }
+.field input, .field select, .field textarea { width: 100%; min-height: 56px; padding: 0 16px; border: 1px solid var(--md-outline); border-radius: 4px; background: transparent; color: var(--md-on-surface); font: inherit; letter-spacing: 0.5px; }
+.field textarea { padding: 16px; resize: vertical; }
+.field select option { background: var(--md-surface); color: var(--md-on-surface); }
+.field :is(input, select, textarea):focus { outline: none; border: 2px solid var(--md-primary); padding-left: 15px; }
+.field:focus-within label { color: var(--md-primary); }
+.field .body-small { padding: 0 16px; }
+.field.invalid :is(input, textarea) { border: 2px solid var(--md-error); }
+.field.invalid label, .field.invalid .body-small { color: var(--md-error); }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+/* Switch m3.material.io/components/switch */
+.switch { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; cursor: pointer; }
+.switch input { position: absolute; right: 0; width: 52px; height: 32px; margin: 0; opacity: 0; cursor: pointer; }
+.switch .track { position: relative; width: 52px; height: 32px; flex: 0 0 52px; border: 2px solid var(--md-outline); border-radius: 16px; background: var(--md-surface-container-high); pointer-events: none; }
+.switch .track::after { content: ''; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 8px; background: var(--md-outline); transition: all 0.15s; }
+.switch input:checked + .track { border-color: var(--md-primary); background: var(--md-primary); }
+.switch input:checked + .track::after { top: 2px; left: 22px; width: 24px; height: 24px; border-radius: 12px; background: var(--md-on-primary); }
+.switch input:focus-visible + .track { outline: 3px solid var(--md-primary); outline-offset: 2px; }
+
+.part { display: flex; align-items: center; gap: 4px; }
+.part .field { flex: 1; }
+
+/* Outlined card m3.material.io/components/cards */
+.card { display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid var(--md-outline-variant); border-radius: 12px; min-width: 0; }
+.card.options { gap: 24px; }
+
+/* Lists m3.material.io/components/lists */
+.list { list-style: none; margin: 0; padding: 8px 0; border: 1px solid var(--md-outline-variant); border-radius: 12px; }
+.list li { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 16px 12px 24px; }
+.list li + li { border-top: 1px solid var(--md-outline-variant); }
+.list .grow { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 40px; border-radius: 20px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.avatar.error { background: var(--md-error-container); color: var(--md-on-error-container); }
+
+/* Linear progress m3.material.io/components/progress-indicators */
+.progress { display: flex; gap: 4px; height: 4px; }
+.progress .bar { border-radius: 2px; background: var(--md-primary); }
+.progress .track { flex: 1; border-radius: 2px; background: var(--md-secondary-container); }
+
+table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; line-height: 20px; letter-spacing: 0.25px; }
+th { padding: 12px 8px; text-align: left; font-weight: 500; color: var(--md-on-surface-variant); }
+td { padding: 12px 8px; border-top: 1px solid var(--md-outline-variant); vertical-align: top; }
+td.path { font-size: 12px; color: var(--md-on-surface-variant); word-break: break-all; }
+.scroll-x { overflow-x: auto; }
+input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--md-primary); }
+.vector { margin: 0; padding: 16px; border-radius: 12px; background: var(--md-surface-container-high); font-size: 13px; line-height: 20px; white-space: pre-wrap; word-break: break-all; }
+
+.banner { padding: 12px 16px; border-radius: 12px; background: var(--md-error-container); color: var(--md-on-error-container); font-size: 14px; line-height: 20px; }
+.empty { padding: 48px 24px; text-align: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Dialog m3.material.io/components/dialogs */
+dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100% - 48px); padding: 24px; border: 0; border-radius: 28px; background: var(--md-surface-container-high); color: var(--md-on-surface); --field-bg: var(--md-surface-container-high); }
+dialog::backdrop { background: var(--md-scrim); }
+dialog form { display: flex; flex-direction: column; gap: 24px; }
+dialog .actions { display: flex; justify-content: flex-end; gap: 8px; }
